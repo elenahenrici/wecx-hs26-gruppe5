@@ -57,7 +57,7 @@ const yearOfArtwork = artwork => artwork.year ?? placedYears.get(artwork.id) ?? 
 // One RelationService per relation for the whole page.
 // The DevRelationService counts new ids up from the table size at the moment it is created.
 // A new instance for every save can therefore hand out an id that already exists, and the next
-// removeById then deletes the wrong relation (question 6 for Prof. König). Reusing one instance
+// removeById then deletes the wrong relation (question 8 for Prof. König). Reusing one instance
 // keeps its counter going up, so every id stays unique.
 const relationServices = new Map();
 const relationServiceFor = (workbenchController, relationId) => {
@@ -434,7 +434,7 @@ const projectTimelineConnection = (workbenchController, rel_meta, entityName, en
         frontEl.hidden = frontId === null;
         if (frontId === null) return;
         const work = artworks.find(w => w.id === frontId);
-        const year = yearOfArtwork(work);
+        const year = yearShown(work);                                   // also shows a year that was just set by drag and drop
         const img  = frontEl.querySelector("img");
         img.hidden = !work.pictureUrl;
         if (work.pictureUrl) { img.src = work.pictureUrl; img.onerror = () => img.hidden = true; }
