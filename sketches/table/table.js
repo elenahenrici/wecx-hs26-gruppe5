@@ -89,7 +89,7 @@ const updateSummary = () => {
     const unassigned = values.filter(value => value.length === 0).length;
     const assigned = artworks.length - unassigned;
     summary.textContent =
-        `${artworks.length} Kunstwerke · ${assigned} mit Künstler:in · ${unassigned} ohne Künstler:in (N/A)`;
+        `${artworks.length} Kunstwerke, ${assigned} mit Künstler:in, ${unassigned} ohne Künstler:in (N/A)`;
 };
 
 // ---------- rows: one per artwork ----------

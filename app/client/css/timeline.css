@@ -1,8 +1,17 @@
-/* Gruppe 5: Timeline + Palette in the workbench (ARTIST → ARTWORKS).
-   Same look as the Figma "Timeline v2": white, thin lines, IBM Plex, one pigment colour per artist. */
-@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=IBM+Plex+Sans:wght@400;500;600&display=swap");
+/* derived from design.css, so the component follows when the design system changes */
+.timeline-select, .timeline-dialog {
+    --tl-ink:     var(--clr-bg-dark);
+    --tl-muted:   color-mix(in srgb, var(--clr-bg-dark) 70%, var(--clr-fg-light));
+    --tl-line:    color-mix(in srgb, var(--clr-bg-dark) 15%, var(--clr-fg-light));
+    --tl-surface: var(--clr-fg-light);
+    --tl-hover:   var(--clr-bg-half);
+}
 
-/* ---------- closed view in the workbench ---------- */
+/* no blinking text cursor outside of input fields */
+body                                  { caret-color: transparent; }
+input, textarea, [contenteditable]    { caret-color: auto; }
+
+/* ---------- workbench ---------- */
 
 .timeline-select {
     display:        flex;
@@ -11,7 +20,7 @@
     gap:            var(--dst-pad);
 
     & .chosen li[data-id] { cursor: pointer; }
-    & .chosen li[data-id]::before {               /* small paint dot in the colour of this artist */
+    & .chosen li[data-id]::before {
         content:       "";
         display:       inline-block;
         width:         .6em;
@@ -20,36 +29,121 @@
         border-radius: 50% 45% 55% 50%;
         background:    var(--color);
     }
-    & .chosen li.none { color: #888; }
+    & .chosen li.none { color: var(--tl-muted); }
 }
 
-/* ---------- the dialog ---------- */
+.timeline-select .tl-fab {          /* Material 2 extended FAB */
+    display:          inline-flex;
+    align-items:      center;
+    gap:              12px;
+    height:           48px;
+    min-width:        80px;
+    padding:          0 20px 0 12px;
+    border:           none;
+    border-radius:    24px;
+    background:       var(--color);
+    background-image: none;
+    color:            var(--clr-fg-light);
+    color:            contrast-color(var(--color));
+    font-size:        14px;
+    font-weight:      500;
+    letter-spacing:   var(--letter-spacing);
+    box-shadow:       0 3px 5px -1px rgba(0, 0, 0, .2), 0 6px 10px 0 rgba(0, 0, 0, .14), 0 1px 18px 0 rgba(0, 0, 0, .12);
+    cursor:           pointer;
+    transition:       box-shadow .28s cubic-bezier(.4, 0, .2, 1), filter .2s;
+}
+.timeline-select .tl-fab:hover {
+    box-shadow: 0 5px 5px -3px rgba(0, 0, 0, .2), 0 8px 10px 1px rgba(0, 0, 0, .14), 0 3px 14px 2px rgba(0, 0, 0, .12);
+    filter:     brightness(1.08);
+}
+.timeline-select .tl-fab:active {
+    box-shadow: 0 7px 8px -4px rgba(0, 0, 0, .2), 0 12px 17px 2px rgba(0, 0, 0, .14), 0 5px 22px 4px rgba(0, 0, 0, .12);
+}
+.timeline-select .tl-fab:focus-visible { outline: 3px solid var(--tl-ink); outline-offset: 3px; }
+
+.tl-fab-icon {
+    position:      relative;
+    flex:          none;
+    width:         24px;
+    height:        18px;
+    border-radius: 55% 45% 50% 50% / 60% 55% 45% 40%;
+    background:    var(--tl-surface);
+}
+.tl-fab-icon::before {
+    content:       "";
+    position:      absolute;
+    left:          5px;
+    top:           5px;
+    width:         4px;
+    height:        4px;
+    border-radius: 50%;
+    background:    #1E8A5C;
+    box-shadow:    6px -1px 0 #2C4BD1, 12px 1px 0 #B8860B;
+}
+
+/* ---------- dialog ---------- */
 
 dialog.timeline-dialog {
     width:       min(1100px, 94vw);
-    height:      auto;                             /* select.css sets 70vb for every dialog */
+    height:      fit-content;            /* select.css gives every dialog 70vb */
     max-height:  92vb;
     padding:     1.5rem 2rem;
-    font-family: "IBM Plex Sans", system-ui, sans-serif;
-    color:       #1a1a1a;
+    font-family: var(--font-base), system-ui, sans-serif;
+    color:       var(--tl-ink);
+    cursor:      default;
+    user-select: none;
 
-    height:      fit-content;
-    & div { min-height: 0; display: block; }       /* undo the grid that select.css puts on every div in a dialog */
+    & div { min-height: 0; display: block; }   /* select.css turns every div in a dialog into a grid */
 
-    /* app.css styles every header/footer as the dark page bar: not wanted inside the dialog */
-    & header, & footer {
-        display:       block;
-        padding:       0;
-        background:    none;
-        color:         inherit;
-        text-align:    left;
+    & header, & footer {                       /* app.css styles every header as the dark page bar */
+        display:    block;
+        padding:    0;
+        background: none;
+        color:      inherit;
+        text-align: left;
     }
-
-    & h3      { margin: 0 0 .25rem; font-size: 1.3rem; font-weight: 500; }
-    & .hint   { margin: 0 0 1rem; max-width: 70ch; color: #666; font-size: .9rem; }
 }
 
-/* ---------- epochs above the timeline ---------- */
+dialog.timeline-dialog header.tl-header {
+    position:   relative;
+    margin:     0 0 1.25rem;
+    text-align: center;
+}
+.timeline-dialog .tl-header h3 {
+    margin:      0;
+    font-size:   1.9rem;
+    font-weight: 500;
+}
+.timeline-dialog .tl-who { color: var(--color); font-weight: 600; }
+
+.timeline-dialog .tl-close {
+    position:         absolute;
+    top:              -.25rem;
+    right:            -.5rem;
+    width:            2.4rem;
+    height:           2.4rem;
+    padding:          0;
+    border:           1px solid var(--tl-line);
+    border-radius:    50%;
+    background:       var(--tl-surface);
+    background-image: none;
+    box-shadow:       none;
+    color:            var(--tl-ink);
+    font-size:        1.4rem;
+    line-height:      1;
+    cursor:           pointer;
+    transition:       background .15s, border-color .15s, transform .1s;
+}
+.timeline-dialog .tl-close:hover {
+    background:   var(--tl-ink);
+    border-color: var(--tl-ink);
+    color:        var(--clr-fg-light);
+    color:        var(--clr-fg-light);
+    color:        contrast-color(var(--tl-ink));
+}
+.timeline-dialog .tl-close:active { transform: scale(.92); }
+
+/* ---------- epochs ---------- */
 
 .timeline-dialog .tl-epoch-row {
     display:               grid;
@@ -57,65 +151,53 @@ dialog.timeline-dialog {
     align-items:           center;
     margin-bottom:         .75rem;
 }
-.tl-epoch-label { font-size: .8rem; font-weight: 500; color: #666; }
+.tl-epoch-label { font-size: .8rem; font-weight: 500; color: var(--tl-muted); }
 .tl-epochs      { display: flex; flex-wrap: wrap; gap: .4rem; }
-.timeline-dialog .tl-epoch-all {
-    margin-left:      .4rem;
-    padding:          0;
-    border:           none;
-    background:       none;
-    background-image: none;
-    box-shadow:       none;
-    font:             inherit;
-    color:            #888;
-    cursor:           pointer;
-}
-.timeline-dialog .tl-epoch-all[aria-pressed="true"] { color: #1a1a1a; text-decoration: underline; }
+
 .timeline-dialog .tl-epoch {
     display:          inline-flex;
     align-items:      center;
     gap:              .4rem;
     padding:          .2rem .65rem;
-    border:           1px solid #ddd;
+    border:           1px solid var(--tl-line);
     border-radius:    999px;
-    background:       #fff;
+    background:       var(--tl-surface);
     background-image: none;
     box-shadow:       none;
-    color:            #1a1a1a;
+    color:            var(--tl-ink);
     font:             inherit;
     font-size:        .8rem;
     cursor:           pointer;
+    transition:       background .15s, border-color .15s, transform .1s;
 }
-.timeline-dialog .tl-epoch::before {               /* colour dot = colour of the band */
+.timeline-dialog .tl-epoch::before {
     content:       "";
     width:         8px;
     height:        8px;
     border-radius: 50%;
     background:    var(--epoch);
 }
-.timeline-dialog .tl-epoch:hover                { border-color: var(--epoch); }
-.timeline-dialog .tl-epoch[aria-pressed="true"] { background: var(--epoch); border-color: var(--epoch); color: #fff; }
-.timeline-dialog .tl-epoch[aria-pressed="true"]::before { background: #fff; }
+.timeline-dialog .tl-epoch:hover                        { border-color: var(--epoch); }
+.timeline-dialog .tl-epoch:active                       { transform: scale(.94); }
+.timeline-dialog .tl-epoch[aria-pressed="true"] {
+    background:   var(--epoch);
+    border-color: var(--epoch);
+    color:        var(--clr-fg-light);
+    color:        contrast-color(var(--epoch));
+}
+.timeline-dialog .tl-epoch[aria-pressed="true"]::before { background: var(--tl-surface); }
+.timeline-dialog .tl-epoch-years { font-variant-numeric: tabular-nums; font-size: .75rem; font-weight: 700; }
 
-/* the marked time span of the selected epoch, across all rows */
-.timeline-dialog .tl-rows-wrap   { position: relative; }
-.timeline-dialog .tl-band-layer  { position: absolute; inset: 0 0 0 var(--label); pointer-events: none; }
+.timeline-dialog .tl-rows-wrap  { position: relative; }
+.timeline-dialog .tl-band-layer { position: absolute; inset: 0 0 0 var(--label); pointer-events: none; }
 .timeline-dialog .tl-band {
-    position:     absolute;
-    top:          0;
-    bottom:       0;
-    background:   color-mix(in srgb, var(--epoch) 10%, transparent);
+    position:      absolute;
+    top:           0;
+    bottom:        0;
+    background:    color-mix(in srgb, var(--epoch) 10%, transparent);
     border-inline: 1px dashed var(--epoch);
 }
 .timeline-dialog .tl-band[hidden] { display: none; }
-.tl-band span {
-    position:    absolute;
-    bottom:      .2rem;
-    right:       .3rem;
-    font-family: "IBM Plex Mono", monospace;
-    font-size:   .7rem;
-    color:       var(--epoch);
-}
 
 /* ---------- timeline ---------- */
 
@@ -125,37 +207,57 @@ dialog.timeline-dialog {
     position:      relative;
     height:        1.5rem;
     margin-left:   var(--label);
-    border-bottom: 1px solid #ddd;
+    border-bottom: 1px solid var(--tl-line);
 }
 .tl-tick {
     position:    absolute;
     bottom:      .25rem;
     transform:   translateX(-50%);
-    font-family: "IBM Plex Mono", monospace;
+    font-variant-numeric: tabular-nums;
     font-size:   .7rem;
-    color:       #888;
+    color:       var(--tl-muted);
 }
+.tl-tick[hidden] { display: none; }
+.tl-tick-epoch   { font-weight: 700; font-size: .75rem; color: var(--epoch); }
 
 .timeline-dialog .tl-row {
     display:               grid;
     grid-template-columns: var(--label) 1fr;
     align-items:           center;
     min-height:            6rem;
-    border-bottom:         1px solid #f0f0f0;
+    border-bottom:         1px solid var(--tl-line);
     transition:            opacity .2s;
 }
-.timeline-dialog .tl-row.dimmed             { opacity: .25; }
-.timeline-dialog .tl-row.current            { background: #fafafa; }
-.timeline-dialog .tl-row.current strong::after {
-    content:     " · bearbeitest du";
-    font-weight: 400;
-    font-size:   .75rem;
-    color:       #888;
+.timeline-dialog .tl-row[data-artist]                { cursor: pointer; }
+.timeline-dialog .tl-row[data-artist]:not(.current):hover { background: var(--tl-hover); }
+.timeline-dialog .tl-row[data-artist]:hover .tl-artist { color: var(--c); }
+.timeline-dialog .tl-row.dimmed            { opacity: .25; }
+.timeline-dialog .tl-row.unassigned strong { color: var(--tl-muted); }
+
+.timeline-dialog .tl-row.current {
+    background: color-mix(in srgb, var(--c) 9%, var(--tl-surface));
 }
-.timeline-dialog .tl-row.unassigned strong  { color: #888; }
+.timeline-dialog .tl-row.current .tl-life  { opacity: .6; }
+.timeline-dialog .tl-row.current .tl-artist { font-weight: 600; color: var(--c); }
 
 .tl-label strong { display: block; font-size: .9rem; font-weight: 500; }
-.tl-label span   { font-family: "IBM Plex Mono", monospace; font-size: .7rem; color: #888; }
+
+.timeline-dialog .tl-artist {
+    display:          block;
+    padding:          0;
+    border:           none;
+    background:       none;
+    background-image: none;
+    box-shadow:       none;
+    color:            inherit;
+    font:             inherit;
+    font-size:        .9rem;
+    font-weight:      500;
+    text-align:       left;
+    cursor:           pointer;
+}
+.timeline-dialog .tl-artist:focus-visible { outline: 2px solid var(--c); outline-offset: 2px; }
+.tl-label span   { font-variant-numeric: tabular-nums; font-size: .7rem; color: var(--tl-muted); }
 
 .timeline-dialog .tl-track { position: relative; height: 6rem; }
 
@@ -169,71 +271,50 @@ dialog.timeline-dialog {
     opacity:       .35;
 }
 
-/* ---------- points (buttons, so Tab + Enter/Space work without extra code) ---------- */
+/* ---------- points ---------- */
 
 .timeline-dialog .tl-point {
     position:         absolute;
     top:              50%;
-    width:            14px;
-    height:           14px;
+    width:            20px;
+    height:           20px;
     padding:          0;
     transform:        translate(-50%, -50%);
     border:           2px solid var(--c);
     border-radius:    50%;
-    background:       #fff;
-    background-image: none;                        /* design.css gives every button a gradient */
+    background:       var(--tl-surface);
+    background-image: none;
     box-shadow:       none;
     cursor:           pointer;
     transition:       transform .15s, background .15s;
 }
-.timeline-dialog .tl-point.unassigned       { border-style: dashed; }
-.timeline-dialog .tl-point.up               { top: calc(50% - 8px); }
-.timeline-dialog .tl-point.down             { top: calc(50% + 8px); }
-.timeline-dialog .tl-point[aria-pressed="true"] { background: var(--color); border-color: var(--color); border-style: solid; }
+.timeline-dialog .tl-point.unassigned { border-style: dashed; }
+.timeline-dialog .tl-point.no-year    { border-style: dashed; }
+.timeline-dialog .tl-point.up         { top: calc(50% - 12px); }
+.timeline-dialog .tl-point.down       { top: calc(50% + 12px); }
+.timeline-dialog .tl-point[aria-pressed="true"] {
+    background:   var(--c);
+    border-color: var(--c);
+    border-style: solid;
+}
 .timeline-dialog .tl-point:hover,
-.timeline-dialog .tl-point:focus-visible    { transform: translate(-50%, -50%) scale(1.3); z-index: 2; }
-.timeline-dialog .tl-point:focus-visible    { outline: none; box-shadow: 0 0 0 3px #fff, 0 0 0 4px #1a1a1a; }
+.timeline-dialog .tl-point:focus-visible { transform: translate(-50%, -50%) scale(1.3); z-index: 2; }
+.timeline-dialog .tl-point:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--tl-surface), 0 0 0 4px var(--tl-ink); }
+.timeline-dialog .tl-point:active        { transform: translate(-50%, -50%) scale(.9); }
 
-/* drag and drop: artworks without artist onto a row */
-.timeline-dialog .tl-point[draggable="true"] { cursor: grab; }
-.timeline-dialog .tl-point.pending           { border-style: dashed; }
-.timeline-dialog .tl-rows.dropping .tl-track { background: #fcfcfc; }
-.timeline-dialog .tl-track.drag-over         { background: #f2f2f2; }
-.timeline-dialog .tl-rows.dropping .tl-tip   { opacity: 0; }
-.tl-drop-marker {
-    position:       absolute;
-    top:            0;
-    bottom:         0;
-    border-left:    1px dashed #1a1a1a;
-    padding-left:   .25rem;
-    font-family:    "IBM Plex Mono", monospace;
-    font-size:      .7rem;
-    color:          #1a1a1a;
-    pointer-events: none;
-}
-.tl-drop-marker[hidden] { display: none; }
-
-/* artworks without a year: a point with its name at the start of the row */
-.timeline-dialog .tl-noyear {
-    position:  absolute;
-    left:      .5rem;
-    top:       50%;
-    transform: translateY(-50%);
-    display:   flex;
-    gap:       1rem;
-}
-.tl-noyear-item {
-    display:     inline-flex;
+.timeline-dialog .tl-pool {
+    position:    absolute;
+    inset-block: 0;
+    right:       5rem;
+    display:     flex;
     align-items: center;
-    gap:         .4rem;
-    font-size:   .8rem;
-    color:       #666;
+    gap:         .75rem;
 }
-.timeline-dialog .tl-point.no-year           { position: relative; top: auto; transform: none; }
-.timeline-dialog .tl-point.no-year:hover,
-.timeline-dialog .tl-point.no-year:focus-visible { transform: scale(1.3); }
+.timeline-dialog .tl-point.pooled { position: relative; top: auto; transform: none; }
+.timeline-dialog .tl-point.pooled:hover,
+.timeline-dialog .tl-point.pooled:focus-visible { transform: scale(1.3); }
+.timeline-dialog .tl-point.pooled:active        { transform: scale(.9); }
 
-/* picture on hover, like the tooltip in the sketch */
 .tl-tip {
     position:       absolute;
     bottom:         170%;
@@ -241,42 +322,83 @@ dialog.timeline-dialog {
     transform:      translateX(-50%);
     display:        flex;
     flex-direction: column;
+    align-items:    center;
     gap:            .3rem;
     padding:        .3rem;
-    border-radius:  2px;
-    background:     #1a1a1a;
-    color:          #fff;
+    border-radius:  var(--border-radius);
+    background:     var(--tl-ink);
+    color:          var(--clr-fg-light);
+    color:          contrast-color(var(--tl-ink));
     font-size:      .75rem;
     font-weight:    600;
+    text-align:     center;
     white-space:    nowrap;
     opacity:        0;
     pointer-events: none;
     transition:     opacity .15s;
     z-index:        5;
 }
+/* the first row has no room above, so its tooltips open downwards */
+.timeline-dialog .tl-row:first-child .tl-tip { bottom: auto; top: 170%; }
 .tl-tip img {
+    display:       block;
     width:         110px;
     height:        150px;
+    margin:        0 auto;
     object-fit:    cover;
-    border-radius: 2px;
-    background:    #333;
+    border-radius: var(--border-radius);
+    background:    var(--tl-ink);
 }
 .tl-point:hover .tl-tip,
-.tl-point:focus-visible .tl-tip { opacity: 1; }
+.tl-point:focus-visible .tl-tip,
+.tl-point.tip-open .tl-tip { opacity: 1; }
 
-/* ---------- palette: a painter's palette, the blobs sit on a ring that can be turned ---------- */
+/* ---------- drag and drop ---------- */
 
-.timeline-dialog .tl-palette { margin: 1.5rem auto 0; width: min(620px, 100%); }
+.tl-drag-circle {
+    position:      fixed;
+    top:           -200px;
+    left:          -200px;
+    border-radius: 50%;
+}
+
+.timeline-dialog .tl-point[draggable="true"] { cursor: grab; }
+.timeline-dialog .tl-rows.dropping .tl-track { background: var(--tl-hover); }
+.timeline-dialog .tl-rows.dropping .tl-tip   { opacity: 0; }
+.timeline-dialog .tl-track.drag-over         { background: var(--tl-hover); }
+
+
+.tl-drop {
+    position:       fixed;
+    width:          12px;
+    height:         12px;
+    margin:         -6px 0 0 -6px;
+    border-radius:  50%;
+    pointer-events: none;
+    z-index:        10;
+}
+
+/* ---------- palette ---------- */
+
+.timeline-dialog .tl-palette {
+    position:       sticky;              /* stays visible while scrolling the timeline */
+    bottom:         0;
+    z-index:        6;
+    width:          min(420px, 100%);
+    margin:         1.5rem auto 0;
+    padding-bottom: .5rem;
+}
 .timeline-dialog .tl-palette-board {
     position:      relative;
     width:         100%;
-    aspect-ratio:  16 / 10;
-    border:        1px solid #ccc;
-    border-radius: 55% 45% 50% 50% / 60% 55% 45% 40%;  /* rough painter's palette, like in the sketch */
-    box-shadow:    0 -4px 24px rgba(0, 0, 0, .06);
+    aspect-ratio:  16 / 9;
+    border:        1px solid var(--tl-line);
+    border-radius: 55% 45% 50% 50% / 60% 55% 45% 40%;
+    background:    var(--tl-surface);
+    box-shadow:    0 4px 14px rgba(0, 0, 0, .10);
 }
-.timeline-dialog .tl-palette-board:focus-visible { outline: 2px solid #1a1a1a; outline-offset: 4px; }
-.timeline-dialog .tl-palette-board::before {        /* thumb hole */
+.timeline-dialog .tl-palette-board:focus-visible { outline: 2px solid var(--tl-ink); outline-offset: 4px; }
+.timeline-dialog .tl-palette-board::before {
     content:       "";
     position:      absolute;
     left:          6%;
@@ -284,7 +406,7 @@ dialog.timeline-dialog {
     width:         2.4rem;
     height:        2.4rem;
     transform:     translateY(-50%);
-    border:        1px solid #ccc;
+    border:        1px solid var(--tl-line);
     border-radius: 50%;
 }
 
@@ -295,9 +417,10 @@ dialog.timeline-dialog {
     height:     44px;
     margin:     -22px 0 0 -22px;
     padding:    0;
-    transition: left .35s ease, top .35s ease;     /* the ring turns smoothly */
+    transition: left .35s ease, top .35s ease;
 }
 .timeline-dialog .tl-blobs li:hover { background: none; }
+
 .timeline-dialog .tl-blob {
     position:         relative;
     display:          block;
@@ -312,35 +435,35 @@ dialog.timeline-dialog {
         display:       block;
         width:         44px;
         height:        44px;
-        border-radius: 50% 45% 55% 50%;            /* slightly irregular, like a dab of paint */
+        border-radius: 50% 45% 55% 50%;
         background:    var(--blob);
         transition:    transform .15s;
     }
     &:hover .dot, &:focus-visible .dot { transform: scale(1.12); }
+    &:active .dot                      { transform: scale(.94); }
 }
-.timeline-dialog .tl-blob[draggable="true"] { cursor: grab; }
+.timeline-dialog .tl-blob[draggable="true"]        { cursor: grab; }
 .timeline-dialog .tl-blob[draggable="true"]:active { cursor: grabbing; }
-.timeline-dialog .tl-blobs li.in-front .dot { box-shadow: 0 0 0 3px #fff, 0 0 0 4px #1a1a1a; }
 
-/* name on hover, for the blobs that are not in front */
 .tl-blob-info {
     position:       absolute;
     bottom:         calc(100% + 8px);
     left:           50%;
     transform:      translateX(-50%);
     padding:        .2rem .45rem;
-    border-radius:  2px;
-    background:     #1a1a1a;
-    color:          #fff;
+    border-radius:  var(--border-radius);
+    background:     var(--tl-ink);
+    color:          var(--clr-fg-light);
+    color:          contrast-color(var(--tl-ink));
     font-size:      .75rem;
     white-space:    nowrap;
     opacity:        0;
     pointer-events: none;
     transition:     opacity .15s;
 }
-.tl-blob:hover .tl-blob-info, .tl-blob:focus-visible .tl-blob-info { opacity: 1; }
+.tl-blob:hover .tl-blob-info,
+.tl-blob:focus-visible .tl-blob-info { opacity: 1; }
 
-/* ‹ › to turn the ring */
 .timeline-dialog .tl-rotate {
     position:         absolute;
     top:              58%;
@@ -348,37 +471,42 @@ dialog.timeline-dialog {
     width:            2rem;
     height:           2rem;
     padding:          0;
-    border:           1px solid #ddd;
+    border:           1px solid var(--tl-line);
     border-radius:    50%;
-    background:       #fff;
+    background:       var(--tl-surface);
     background-image: none;
     box-shadow:       none;
-    color:            #1a1a1a;
+    color:            var(--tl-ink);
     font-size:        1.1rem;
     line-height:      1;
     cursor:           pointer;
+    transition:       background .15s, border-color .15s, transform .1s;
 }
-.timeline-dialog .tl-rotate.prev { left: 20%; }
-.timeline-dialog .tl-rotate.next { right: 20%; }
-.timeline-dialog .tl-rotate:hover { border-color: #1a1a1a; }
+.timeline-dialog .tl-rotate.prev    { left: 20%; }
+.timeline-dialog .tl-rotate.next    { right: 20%; }
+.timeline-dialog .tl-rotate:hover   { border-color: var(--tl-ink); }
+.timeline-dialog .tl-rotate:active  { transform: translateY(-50%) scale(.94); }
 .timeline-dialog .tl-rotate[hidden] { display: none; }
 
-/* the artwork in front, big in the middle */
 .timeline-dialog .tl-center {
     position:   absolute;
     left:       50%;
-    top:        58%;
-    width:      42%;
-    transform:  translate(-50%, -50%);
+    top:        27%;
+    width:      56%;
+    transform:  translateX(-50%);
     text-align: center;
+    pointer-events: none;  /* the arrows next to it stay clickable */
 }
-.timeline-dialog .tl-front { display: flex; flex-direction: column; align-items: center; gap: .2rem; }
+.timeline-dialog .tl-center:has(.tl-front[hidden]) { top: 50%; transform: translate(-50%, -50%); }
+.timeline-dialog .tl-front         { display: flex; flex-direction: column; align-items: center; gap: .2rem; }
 .timeline-dialog .tl-front[hidden] { display: none; }
-.tl-front img    { width: 96px; height: 130px; object-fit: cover; border-radius: 2px; background: #eee; margin-bottom: .3rem; }
+.tl-front img         { width: 64px; height: 86px; margin-bottom: .3rem; object-fit: cover; border-radius: var(--border-radius); background: var(--tl-hover); }
 .tl-front img[hidden] { display: none; }
-.tl-front strong { font-weight: 500; }
-.tl-front span   { font-family: "IBM Plex Mono", monospace; font-size: .7rem; color: #888; }
+.tl-front strong      { font-weight: 500; }
+.tl-front span        { font-variant-numeric: tabular-nums; font-size: .7rem; color: var(--tl-muted); }
+
 .timeline-dialog .tl-front-remove {
+    pointer-events:   auto;
     margin-top:       .3rem;
     padding:          0;
     border:           none;
@@ -387,44 +515,12 @@ dialog.timeline-dialog {
     box-shadow:       none;
     font:             inherit;
     font-size:        .8rem;
-    color:            #666;
+    color:            var(--tl-muted);
     text-decoration:  underline;
     cursor:           pointer;
 }
-.timeline-dialog .tl-empty { margin: 0; font-size: .85rem; color: #888; }
+.timeline-dialog .tl-empty { margin: 0; font-size: .85rem; color: var(--tl-muted); }
 
-/* the paint drop that falls into the palette */
-.tl-drop {
-    position:       fixed;
-    width:          12px;
-    height:         12px;
-    margin:         -6px 0 0 -6px;
-    border-radius:  50%;
-    pointer-events: none;
-    z-index:        10;
-}
-
-@media (prefers-reduced-motion: reduce) { .timeline-dialog .tl-blobs li { transition: none; } }
-
-/* ---------- footer ---------- */
-
-dialog.timeline-dialog footer {                    /* same specificity as the reset above, but later: wins */
-    display:     flex;
-    align-items: center;
-    gap:         .75rem;
-    margin-top:  1.5rem;
-
-    & .spacer { flex: 1; }
-    & .submit { background: #1a1a1a; background-image: none; color: #fff; border-color: #1a1a1a; }
-    & .clear  {
-        padding:          0;
-        border:           none;
-        background:       none;
-        background-image: none;
-        box-shadow:       none;
-        color:            #666;
-        font-size:        .85rem;
-        text-decoration:  underline;
-        cursor:           pointer;
-    }
+@media (prefers-reduced-motion: reduce) {
+    .timeline-dialog .tl-blobs li { transition: none; }
 }

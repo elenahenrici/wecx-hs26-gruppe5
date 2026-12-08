@@ -254,7 +254,7 @@ h1 { font-size: 1.6rem; font-weight: 500; margin-bottom: .25rem; }
 .tab-close:focus-visible { opacity: 1; outline: 2px solid #1a1a1a; outline-offset: 1px; }
 .tabs.dropping .tab-close { display: none; }        /* not while dragging an artwork */
 
-/* "Palette gelöscht · Rückgängig" */
+/* "Palette gelöscht, Rückgängig" */
 .toast {
     position: fixed;
     left: 50%;

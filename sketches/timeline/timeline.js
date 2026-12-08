@@ -271,7 +271,7 @@ const renderPoints = (row, artist, rowIndex) => {
         point.innerHTML = `
             <span class="tip">
                 ${work.pictureUrl ? `<img src="${work.pictureUrl}" alt="" loading="lazy">` : ""}
-                <span>${work.label} · ${work.year}</span>
+                <span>${work.label}, ${work.year}</span>
             </span>`;
         const picture = point.querySelector("img");
         if (picture) picture.onerror = () => picture.remove();   // broken link: show text only
@@ -640,7 +640,7 @@ const updateRing = () => {
     if (work.pictureUrl) { img.src = work.pictureUrl; img.onerror = () => img.hidden = true; }
     front.querySelector("strong").textContent = work.label;
     front.querySelector("span").textContent =
-        [artist?.label ?? "keine Künstler:in", work.year ?? "Jahr unbekannt"].join(" · ");
+        [artist?.label ?? "keine Künstler:in", work.year ?? "Jahr unbekannt"].join(", ");
     front.querySelector(".front-remove").hidden = !active.editable;
 };
 
@@ -667,7 +667,7 @@ const renderPalette = () => {
         const item = document.createElement("li");
         item.dataset.id = work.id;
         item.style.setProperty("--color", artist ? colorOf(artist.id) : "#bbb");
-        const details = [artist?.label ?? "keine Künstler:in", work.year ?? "Jahr unbekannt"].join(" · ");
+        const details = [artist?.label ?? "keine Künstler:in", work.year ?? "Jahr unbekannt"].join(", ");
         const action  = active.editable ? "Klicken: nach vorne, vorne: entfernen" : "Auf den Zeitstrahl ziehen";
         // only a paint blob is visible, the details appear on hover or keyboard focus
         item.innerHTML = `
